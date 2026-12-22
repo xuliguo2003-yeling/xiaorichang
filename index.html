@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4efe5">
+  <meta name="description" content="小日常：一个安静、好用的本地待办清单与习惯打卡小工具。">
+  <title>小日常 · 待办与习惯打卡</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='15' fill='%232f5d50'/%3E%3Cpath d='M24 36V18' stroke='%23fff8ec' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M24 24c0-6.2 4.2-10.3 10.4-10.3 0 6-3.9 10.3-10.4 10.3Z' fill='%23f2cc8f'/%3E%3Cpath d='M24 29c0-5.8-3.8-9.8-10-9.8 0 5.8 3.6 9.8 10 9.8Z' fill='%23f7e8d3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero__top">
+        <div class="brand" aria-label="小日常">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect width="48" height="48" rx="15" fill="#2f5d50"/>
+              <path d="M24 36V18" stroke="#fff8ec" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M24 24c0-6.2 4.2-10.3 10.4-10.3 0 6-3.9 10.3-10.4 10.3Z" fill="#f2cc8f"/>
+              <path d="M24 29c0-5.8-3.8-9.8-10-9.8 0 5.8 3.6 9.8 10 9.8Z" fill="#f7e8d3"/>
+            </svg>
+          </span>
+          <span class="brand__text">
+            <span class="brand__name">小日常</span>
+            <span class="brand__sub">DAY BY DAY</span>
+          </span>
+        </div>
+        <div class="date-chip">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3.5" y="5.5" width="17" height="15" rx="3.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M3.5 10h17M8 3.5v4M16 3.5v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span id="dateText">今天</span>
+        </div>
+      </div>
+
+      <div class="hero__main">
+        <div class="hero__copy">
+          <p class="eyebrow">今日 · <span id="weekdayText">现在</span></p>
+          <h1><span id="greeting">你好</span>，<br>今天也<span class="squiggle">慢慢来</span>。</h1>
+          <p class="hero__sub">把要紧的小事写下来，一件一件，就很好。</p>
+        </div>
+
+        <div class="progress" id="progressBox" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="今日进度 0%">
+          <div class="progress__ring" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#8ab39b"/>
+                  <stop offset="100%" stop-color="#2f5d50"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="60" cy="60" r="46"/>
+              <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 60 60)"/>
+            </svg>
+            <div class="progress__num">
+              <span class="progress__num-wrap"><span id="progressPct">0</span><span class="pct-sign">%</span></span>
+            </div>
+          </div>
+          <div class="progress__text">
+            <span class="progress__label">今日进度</span>
+            <span class="progress__detail" id="progressDetail">从一件小事开始</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card todo-card" aria-labelledby="todoTitle">
+        <div class="card__head">
+          <div>
+            <h2 id="todoTitle"><span class="section-index">01</span>今天要做</h2>
+            <p class="card__sub" id="todoSummary">今天还没有安排，慢慢想。</p>
+          </div>
+          <span class="count-pill" id="todoCount" hidden>0 / 0</span>
+        </div>
+
+        <form class="task-form" id="taskForm" autocomplete="off" novalidate>
+          <span class="task-form__spark" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M8 1.5c.5 4 2.5 6 6.5 6.5-4 .5-6 2.5-6.5 6.5C7.5 10.5 5.5 8.5 1.5 8 5.5 7.5 7.5 5.5 8 1.5Z" fill="currentColor"/></svg>
+          </span>
+          <label class="sr-only" for="taskInput">添加待办</label>
+          <input id="taskInput" name="task" type="text" maxlength="80" placeholder="写下今天想完成的一件小事…" autocomplete="off" enterkeyhint="done">
+          <button type="submit" class="btn-primary" id="addTaskBtn">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            添加
+          </button>
+        </form>
+
+        <ul class="task-list" id="taskList" hidden></ul>
+
+        <div class="empty" id="taskEmpty">
+          <svg viewBox="0 0 180 130" fill="none" aria-hidden="true">
+            <ellipse cx="90" cy="116" rx="54" ry="7" fill="#e9dfcd"/>
+            <g transform="rotate(-4 84 72)">
+              <rect x="48" y="25" width="82" height="87" rx="14" fill="#ead8bb"/>
+              <rect x="54" y="21" width="78" height="87" rx="11" fill="#fffdf7" stroke="#d8c8ad" stroke-width="1.6"/>
+              <path d="M70 21v87" stroke="#e6d6bd" stroke-width="1.5"/>
+              <circle cx="66" cy="36" r="2.3" fill="#cfbea2"/>
+              <circle cx="66" cy="49" r="2.3" fill="#cfbea2"/>
+              <circle cx="66" cy="62" r="2.3" fill="#cfbea2"/>
+              <circle cx="66" cy="75" r="2.3" fill="#cfbea2"/>
+              <circle cx="66" cy="88" r="2.3" fill="#cfbea2"/>
+              <path d="M82 43h32M82 56h23M82 69h29M82 82h15" stroke="#cbbda7" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M89 94c5 2 9 2 14 0" stroke="#e7d7bf" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(143 30)">
+              <circle cx="0" cy="0" r="15" fill="#f2cc8f"/>
+              <g stroke="#dba955" stroke-width="2.2" stroke-linecap="round">
+                <path d="M0-23v-4M0 23v4M-23 0h-4M23 0h4M-16-16l-3-3M16-16l3-3M-16 16l-3 3M16 16l3 3"/>
+              </g>
+              <circle cx="-5" cy="-2" r="1.6" fill="#8c6a36"/>
+              <circle cx="5" cy="-2" r="1.6" fill="#8c6a36"/>
+              <path d="M-4 4c2.6 2.4 5.5 2.4 8 0" stroke="#9d7435" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(130 86) rotate(14)">
+              <path d="M0 15C-2 2 8-9 22-10 23 4 16 14 2 15L0 15Z" fill="#9dbda8"/>
+              <path d="M1 15C7 8 12 3 18-4" stroke="#eef5ee" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
+            <path d="m40 37 1.7 4.2 4.2 1.7-4.2 1.7L40 49l-1.7-4.4-4.2-1.7 4.2-1.7L40 37Z" fill="#e7b28e"/>
+            <circle cx="151" cy="62" r="2.6" fill="#e6b58f"/>
+            <circle cx="35" cy="76" r="2.1" fill="#b6cbbb"/>
+          </svg>
+          <p class="empty__title">今天还没有待办</p>
+          <p class="empty__text">写下最想完成的一件小事，<br>给今天开个头。</p>
+        </div>
+
+        <div class="card__foot" id="todoFoot" hidden>
+          <span class="task-tip"><span class="tip-desktop">小提示：双击文字可以修改</span><span class="tip-touch">小提示：点铅笔图标可以修改</span></span>
+          <button type="button" class="text-link" id="clearDoneBtn" hidden>清除已完成</button>
+        </div>
+      </section>
+
+      <section class="card habit-card" aria-labelledby="habitTitle">
+        <div class="card__head">
+          <div>
+            <h2 id="habitTitle"><span class="section-index section-index--green">02</span>每天一点点</h2>
+            <p class="card__sub">不用很厉害，只要一直在。</p>
+          </div>
+          <button type="button" class="ghost-btn" id="addHabitBtn">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            新习惯
+          </button>
+        </div>
+
+        <div class="habit-list" id="habitList"></div>
+
+        <div class="habit-empty" id="habitEmpty" hidden>
+          还没有习惯呢。<br>点右上角的「新习惯」，加一个想做的小事。
+        </div>
+
+        <p class="habit-tip" id="habitTip">点一下卡片，就算今天打过卡了。</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer__note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        数据只保存在这台设备的浏览器里
+      </p>
+      <div class="footer__actions">
+        <button type="button" class="footer-btn" id="exportBtn">导出备份</button>
+        <span class="footer-dot" aria-hidden="true"></span>
+        <button type="button" class="footer-btn" id="importBtn">导入备份</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="habit-dialog" id="habitDialog" aria-labelledby="habitDialogTitle">
+    <div class="dialog__inner">
+      <button type="button" class="dialog__close" id="habitCloseBtn" aria-label="关闭">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <p class="dialog__kicker">NEW LITTLE HABIT</p>
+      <h3 id="habitDialogTitle">养成一个新习惯</h3>
+      <p class="dialog__desc">不用很大，小到每天都能做到就好。</p>
+      <form id="habitForm" novalidate>
+        <span class="field-label" id="emojiLabel">选个喜欢的图标</span>
+        <div class="emoji-grid" id="emojiPicker" role="group" aria-labelledby="emojiLabel"></div>
+        <label class="field-label" for="habitName">习惯叫什么</label>
+        <input class="field-input" id="habitName" name="habitName" type="text" maxlength="20" placeholder="比如：睡前不刷手机" autocomplete="off" aria-describedby="habitError">
+        <p class="field-error" id="habitError" role="alert"></p>
+        <div class="dialog__actions">
+          <button type="button" class="btn-ghost" id="habitCancelBtn">算了</button>
+          <button type="submit" class="btn-primary">开始养成</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
